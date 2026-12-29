@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Identidade Digital · Grupo Mateus</title>
+  <style>
+    :root {
+      --bg: #050608;
+      --panel: #0b0e14;
+      --panel-2: #070a0f;
+      --border: #1d2738;
+      --cyan: #00f0ff;
+      --yellow: #ffd000;
+      --text: #e6edf3;
+      --muted: #8b9bb4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ff5c77;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(0, 240, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(255, 208, 0, 0.06), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 20px;
+    }
+    .wrap { width: 100%; max-width: 960px; margin: 0 auto; flex: 1; }
+
+    /* Header Institucional */
+    .hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--cyan);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: #070a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--yellow);
+      letter-spacing: 0.06em;
+    }
+    .brand-txt h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+    }
+    .brand-txt p {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .env-badge {
+      font-size: 0.72rem;
+      color: var(--yellow);
+      border: 1px solid rgba(255, 208, 0, 0.4);
+      background: rgba(255, 208, 0, 0.06);
+      padding: 5px 10px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Busca */
+    .search-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .search-lbl {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .search { display: flex; gap: 10px; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--panel-2);
+      color: var(--yellow);
+      border: 1px solid var(--cyan);
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus { box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2); }
+    button {
+      background: var(--cyan);
+      color: #050608;
+      border: 0;
+      font-weight: 800;
+      font-family: inherit;
+      padding: 12px 22px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.ghost {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      text-transform: none;
+      font-weight: 600;
+    }
+    button.ghost:hover { border-color: var(--cyan); }
+    button.ghost.cpf-btn {
+      color: var(--yellow);
+      border-color: rgba(255, 208, 0, 0.45);
+    }
+    button.ghost.cpf-btn:hover { border-color: var(--yellow); }
+
+    /* Erros */
+    .err {
+      display: none;
+      color: var(--err);
+      border: 1px solid var(--err);
+      background: rgba(255, 92, 119, 0.08);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+    .err.show { display: block; }
+
+    /* Card de Resultado */
+    .card {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card.show { display: block; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .name { font-size: 1.25rem; color: var(--yellow); font-weight: 800; }
+    .sub-id { margin-top: 4px; font-size: 0.9rem; color: var(--cyan); }
+    .status {
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.08);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status.warn {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid #141d2b;
+      padding: 10px 12px;
+    }
+    .item.full { grid-column: 1 / -1; }
+    .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .val { margin-top: 4px; color: var(--text); word-break: break-word; font-size: 0.92rem; }
+    .val.copyable {
+      cursor: pointer;
+      color: var(--yellow);
+      text-decoration: underline dotted rgba(255, 208, 0, 0.45);
+    }
+    .val.copyable:hover { color: var(--cyan); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toast { font-size: 0.78rem; color: var(--ok); margin-left: 6px; }
+
+    /* Rodapé Institucional */
+    footer {
+      width: 100%;
+      max-width: 960px;
+      margin: 20px auto 0;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer strong { color: var(--cyan); }
+    footer .dev strong { color: var(--yellow); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div class="brand">
+        <div class="logo-box" title="Grupo Mateus">
+          <!-- Coloque logo-grupo-mateus.png na mesma pasta para exibir o logo oficial -->
+          <img src="logo-grupo-mateus.png" alt="Grupo Mateus"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <span class="logo-fallback" style="display:none;">GM</span>
+        </div>
+        <div class="brand-txt">
+          <h1>IDENTIDADE DIGITAL · GRUPO MATEUS</h1>
+          <p>Consulta interna de colaboradores via matrícula GM (API RH)</p>
+        </div>
+      </div>
+      <span class="env-badge">USO INTERNO · VPN / REDE</span>
+    </header>
+
+    <section class="search-panel">
+      <label class="search-lbl" for="gmInput">Matrícula / ID do Colaborador</label>
+      <form class="search" id="form">
+        <input id="gmInput" placeholder="Ex: GM0032824 ou apenas 32824" autocomplete="off" required />
+        <button type="submit">Consultar</button>
+      </form>
+    </section>
+
+    <div class="err" id="errBox"></div>
+
+    <section class="card" id="card">
+      <div class="top">
+        <div>
+          <div class="name" id="nome">—</div>
+          <div class="sub-id" id="idMat">—</div>
+        </div>
+        <div class="status" id="situacao">—</div>
+      </div>
+
+      <div class="grid">
+        <div class="item">
+          <div class="lbl">CPF (clique para copiar só números)</div>
+          <div class="val copyable" id="cpf" title="Clique para copiar apenas os números">—</div>
+        </div>
+        <div class="item"><div class="lbl">E-mail Corporativo</div><div class="val" id="email">—</div></div>
+        <div class="item"><div class="lbl">Tipo de Colaborador</div><div class="val" id="tipo">—</div></div>
+        <div class="item"><div class="lbl">Cargo</div><div class="val" id="cargo">—</div></div>
+        <div class="item"><div class="lbl">Empresa</div><div class="val" id="empresa">—</div></div>
+        <div class="item"><div class="lbl">Filial</div><div class="val" id="filial">—</div></div>
+        <div class="item"><div class="lbl">Setor</div><div class="val" id="setor">—</div></div>
+        <div class="item"><div class="lbl">Centro de Custos</div><div class="val" id="cc">—</div></div>
+        <div class="item full">
+          <div class="lbl">Endereço da Filial</div>
+          <div class="val" id="endereco">—</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="ghost cpf-btn" id="copyCpf">Copiar CPF (só números)</button>
+        <button type="button" class="ghost" id="toggleMask">Mostrar CPF e E-mail</button>
+        <button type="button" class="ghost" id="copySummary">Copiar resumo</button>
+        <button type="button" class="ghost" id="copyJson">Copiar JSON</button>
+        <span class="toast" id="toast"></span>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div>
+      Setor responsável: <strong>Suporte Técnico Regional — Grupo Mateus (Adm Recife)</strong>
+    </div>
+    <div class="dev">
+      Desenvolvido por: <strong>Pedro Farias</strong>
+    </div>
+  </footer>
+
+  <script>
+    const BASE = "https://wsrh.mateus/rh/api/rh-rest-identidade-digital/identidadeDigital/";
+    let lastData = null;
+    let masked = true;
+
+    const rawCpfDigits = (v) => (v ? String(v).replace(/\D/g, "") : "");
+    const maskCpf = (v) => {
+      if (!v) return "—";
+      const d = rawCpfDigits(v).padStart(11, "0");
+      return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.***.***-$4");
+    };
+    const formatCpf = (v) => {
+      if (!v) return "—";
+      const d = rawCpfDigits(v).padStart(11, "0");
+      return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+    };
+    const maskMail = (v) => {
+      if (!v || !v.includes("@")) return v || "—";
+      const [u, d] = v.split("@");
+      return `${u[0]}***@${d}`;
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      setTimeout(() => { if (t.textContent === msg) t.textContent = ""; }, 2500);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    async function copyCpfDigits() {
+      const digits = rawCpfDigits(lastData?.cpf);
+      if (!digits) return;
+      await copyText(digits);
+      showToast(`CPF copiado: ${digits}`);
+    }
+
+    function paintSensitive() {
+      if (!lastData) return;
+      document.getElementById("cpf").textContent = masked ? maskCpf(lastData.cpf) : formatCpf(lastData.cpf);
+      document.getElementById("email").textContent = masked ? maskMail(lastData.email) : (lastData.email || "—");
+      document.getElementById("toggleMask").textContent = masked ? "Mostrar CPF e E-mail" : "Ocultar CPF e E-mail";
+    }
+
+    function render(d) {
+      lastData = d;
+      document.getElementById("nome").textContent = d.nome || "—";
+      document.getElementById("idMat").textContent = `${d.id || "—"}`;
+
+      const sitEl = document.getElementById("situacao");
+      const sitTxt = d.situacaoDescricao || `Situação ${d.situacao ?? ""}`;
+      sitEl.textContent = sitTxt;
+      sitEl.classList.toggle("warn", d.situacao !== 1);
+
+      document.getElementById("tipo").textContent = d.descricaoTipoColaborador || "—";
+      document.getElementById("cargo").textContent = `${d.cargoDescricao || "—"} (${d.cargo ?? ""})`;
+      document.getElementById("empresa").textContent = `${d.empresaDescricao || "—"} (${d.empresa ?? ""})`;
+      document.getElementById("filial").textContent = `${d.filialDescricao || "—"} (${d.filial ?? ""})`;
+      document.getElementById("setor").textContent = `${d.setorDescricao || "—"} (${d.setor ?? ""})`;
+
+      const ccDesc = (d.centroCustosDescricao || "").replace(/[\r\n]+/g, " ").trim();
+      document.getElementById("cc").textContent = `${d.centroCustos || "—"} — ${ccDesc}`;
+
+      const uf = d.filialUf ? ` - ${d.filialUf}` : "";
+      document.getElementById("endereco").textContent =
+        `${d.filialEndereco || "—"} | ${d.filialCidade || ""}${uf}`;
+
+      masked = true;
+      paintSensitive();
+      document.getElementById("card").classList.add("show");
+    }
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("errBox");
+      errBox.classList.remove("show");
+
+      const digits = document.getElementById("gmInput").value.replace(/\D/g, "");
+      if (!digits) {
+        errBox.textContent = "Informe um ID válido (ex: GM0032824).";
+        errBox.classList.add("show");
+        return;
+      }
+      const gmId = `GM${digits.padStart(7, "0")}`;
+
+      try {
+        const res = await fetch(BASE + encodeURIComponent(gmId), {
+          headers: { Accept: "application/json" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        document.getElementById("card").classList.remove("show");
+        errBox.textContent =
+          `Falha ao consultar ${gmId} (${err.message}). Verifique conexão VPN/DNS interno, certificado TLS ou bloqueio CORS no navegador.`;
+        errBox.classList.add("show");
+      }
+    });
+
+    document.getElementById("cpf").addEventListener("click", copyCpfDigits);
+    document.getElementById("copyCpf").addEventListener("click", copyCpfDigits);
+
+    document.getElementById("toggleMask").addEventListener("click", () => {
+      masked = !masked;
+      paintSensitive();
+    });
+
+    document.getElementById("copySummary").addEventListener("click", async () => {
+      if (!lastData) return;
+      const ccDesc = (lastData.centroCustosDescricao || "").replace(/[\r\n]+/g, " ").trim();
+      const txt = [
+        `ID: ${lastData.id || ""}`,
+        `Nome: ${lastData.nome || ""}`,
+        `Situação: ${lastData.situacaoDescricao || ""}`,
+        `Cargo: ${lastData.cargoDescricao || ""}`,
+        `Filial: ${lastData.filialDescricao || ""} (${lastData.filial ?? ""})`,
+        `Setor: ${lastData.setorDescricao || ""}`,
+        `Centro de Custos: ${lastData.centroCustos || ""} - ${ccDesc}`
+      ].join("\n");
+      await copyText(txt);
+      showToast("Resumo copiado!");
+    });
+
+    document.getElementById("copyJson").addEventListener("click", async () => {
+      if (!lastData) return;
+      await copyText(JSON.stringify(lastData, null, 2));
+      showToast("JSON copiado!");
+    });
+  </script>
+</body>
+</html>
